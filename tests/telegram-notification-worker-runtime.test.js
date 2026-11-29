@@ -84,9 +84,9 @@ test('Telegram worker rejects unsafe polling intervals and worker IDs', () => {
   assert.throws(() => createTelegramNotificationWorker({ workerId, intervalMs: 10 }), /polling interval/);
 });
 
-test('Telegram delivery worker is enabled by default and can be explicitly paused', () => {
-  assert.equal(isTelegramNotificationWorkerEnabled(undefined), true);
-  assert.equal(isTelegramNotificationWorkerEnabled(''), true);
+test('Telegram delivery worker is opt-in and can be explicitly enabled or paused', () => {
+  assert.equal(isTelegramNotificationWorkerEnabled(undefined), false);
+  assert.equal(isTelegramNotificationWorkerEnabled(''), false);
   assert.equal(isTelegramNotificationWorkerEnabled('false'), false);
   assert.equal(isTelegramNotificationWorkerEnabled('FALSE'), false);
   assert.equal(isTelegramNotificationWorkerEnabled('0'), false);
