@@ -1645,7 +1645,7 @@ initDatabase().then(async () => {
   }
   // Synchronize the platform-wide Client Bot menu button from super-admin settings.
   syncTelegramCustomerMenuButton().catch(() => console.warn('[telegram-menu] startup synchronization failed; resave Telegram Bot settings to retry'));
-  // Delivery is enabled by default in production; operators can explicitly pause it with TELEGRAM_NOTIFICATION_WORKER_ENABLED=false.
+  // Outbound delivery is opt-in; keep the worker stopped until staging acceptance and explicit operator enablement.
   if (isTelegramNotificationWorkerEnabled(process.env.TELEGRAM_NOTIFICATION_WORKER_ENABLED)) {
     stopTelegramNotificationWorker = telegramNotificationWorker.start();
     console.log('[telegram-worker] background delivery enabled');
