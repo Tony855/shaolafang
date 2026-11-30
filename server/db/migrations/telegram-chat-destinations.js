@@ -49,6 +49,35 @@ const TELEGRAM_STORE_SUBSCRIPTIONS_SCHEMA_SQL = `
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
 `;
 
+const TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL = `
+  CREATE TABLE IF NOT EXISTS telegram_destination_challenges (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    challenge_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    merchant_id INT NOT NULL,
+    store_id INT NOT NULL,
+    admin_id BIGINT UNSIGNED NOT NULL,
+    bot_config_id BIGINT UNSIGNED NOT NULL,
+    chat_id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
+    chat_type ENUM('private', 'group', 'supergroup') DEFAULT NULL,
+    status ENUM('pending', 'verified', 'consumed', 'expired') NOT NULL DEFAULT 'pending',
+    expires_at DATETIME(3) NOT NULL,
+    verified_at DATETIME(3) DEFAULT NULL,
+    consumed_at DATETIME(3) DEFAULT NULL,
+    created_at DATETIME(3) NOT NULL,
+    updated_at DATETIME(3) NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_telegram_destination_challenge_hash (challenge_hash),
+    KEY idx_telegram_destination_challenge_owner (merchant_id, store_id, admin_id, status, expires_at),
+    KEY idx_telegram_destination_challenge_bot_chat (bot_config_id, chat_id, status, expires_at),
+    CONSTRAINT fk_telegram_destination_challenge_merchant
+      FOREIGN KEY (merchant_id) REFERENCES merchants (id) ON DELETE CASCADE,
+    CONSTRAINT fk_telegram_destination_challenge_store
+      FOREIGN KEY (merchant_id, store_id) REFERENCES stores (merchant_id, id) ON DELETE CASCADE,
+    CONSTRAINT fk_telegram_destination_challenge_bot
+      FOREIGN KEY (bot_config_id) REFERENCES telegram_merchant_bots (id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+`;
+
 async function ensureTelegramChatDestinationSchema({ runAsync }) {
   if (typeof runAsync !== 'function') throw new TypeError('runAsync is required');
 
@@ -62,10 +91,12 @@ async function ensureTelegramChatDestinationSchema({ runAsync }) {
 
   await runAsync(TELEGRAM_CHAT_DESTINATIONS_SCHEMA_SQL);
   await runAsync(TELEGRAM_STORE_SUBSCRIPTIONS_SCHEMA_SQL);
+  await runAsync(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL);
 }
 
 module.exports = {
   TELEGRAM_CHAT_DESTINATIONS_SCHEMA_SQL,
   TELEGRAM_STORE_SUBSCRIPTIONS_SCHEMA_SQL,
+  TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL,
   ensureTelegramChatDestinationSchema
 };
