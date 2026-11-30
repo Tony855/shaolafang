@@ -310,23 +310,12 @@ module.exports = function(app, deps) {
         'SELECT admin_bot_enabled, admin_bot_token_encrypted FROM telegram_merchant_bots WHERE merchant_id=? LIMIT 1',
         [merchantId]
       );
-      let adminBotToken = '';
-      if (tenantBot && Object.hasOwn(tenantBot, 'admin_bot_enabled')) {
-        if (Number(tenantBot.admin_bot_enabled) !== 1 || !tenantBot.admin_bot_token_encrypted) {
-          return res.status(409).json({ error: '本商户 Admin Bot 尚未配置或启用' });
-        }
-        adminBotToken = decryptBotToken(tenantBot.admin_bot_token_encrypted);
-      } else {
-        const settings = await allAsync(
-          'SELECT `key`, value FROM settings WHERE `key` IN (?, ?)',
-          ['telegram_admin_bot_enabled', 'telegram_admin_bot_token']
-        );
-        const config = Object.fromEntries((Array.isArray(settings) ? settings : []).map(row => [row.key, row.value]));
-        if (config.telegram_admin_bot_enabled !== '1' || !String(config.telegram_admin_bot_token || '')) {
-          return res.status(409).json({ error: '平台共享 Admin Bot 尚未配置或启用，请先配置本商户 Admin Bot' });
-        }
-        adminBotToken = String(config.telegram_admin_bot_token);
+      // Group discovery consumes a Bot's global getUpdates queue. Never fall back
+      // to the platform Bot: that queue may contain chats from unrelated tenants.
+      if (!tenantBot || Number(tenantBot.admin_bot_enabled) !== 1 || !tenantBot.admin_bot_token_encrypted) {
+        return res.status(409).json({ error: '本商户 Admin Bot 尚未配置或启用，不能使用平台共享 Bot 发现群组' });
       }
+      const adminBotToken = decryptBotToken(tenantBot.admin_bot_token_encrypted);
       const chats = await getTelegramGroupChats({ token: adminBotToken });
       res.setHeader('Cache-Control', 'no-store, private');
       res.json({ chats, hint: chats.length ? '' : '暂未发现群组。请先把 Admin Bot 拉入群组，并在群内发送 /start@Bot用户名，然后重新获取。' });
