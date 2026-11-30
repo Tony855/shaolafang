@@ -37,7 +37,7 @@ The endpoint returns only group/supergroup IDs, titles, types, and optional publ
 - Test delivery sends a fixed FoodFlow verification message to the configured Chat ID. It does not accept arbitrary text or a caller-supplied Telegram API URL.
 - Disabling a profile stops outbound delivery without deleting its saved token or Chat ID. Already queued notices for a globally disabled Bot are terminally suppressed as `event_disabled`; re-enabling the Bot does not release that backlog. The shared Client Bot webhook remains registered while outbound notices are disabled so customers can still send `/stop` to revoke consent. Clearing or rotating the Client Bot Token removes the old Bot webhook.
 - Business notifications are delivered from a durable database outbox. Telegram network calls happen after the order/payment/refund transaction commits; retryable failures do not roll back business transactions.
-- The production worker is enabled by default. Set `TELEGRAM_NOTIFICATION_WORKER_ENABLED=false` only when intentionally pausing delivery for maintenance or rollback; unset/empty means enabled. The worker uses one in-flight send at a time and stops before the database pool during graceful shutdown.
+- The worker is opt-in and remains disabled when the flag is unset or empty. Set `TELEGRAM_NOTIFICATION_WORKER_ENABLED=true` only after disposable-staging end-to-end acceptance and explicit rollout approval. The worker uses one in-flight send at a time and stops before the database pool during graceful shutdown.
 - The Admin Bot token is global and is used only as the shared transport credential. The super-admin does not configure a business Chat ID or receive store business notifications; each store's separately configured Chat ID is the exclusive destination for that store's business messages.
 - Current business-notification delivery is store-scoped only: the Admin Bot transports messages to the matching store Chat ID, with event toggles controlling new-order, settlement, and refund notifications. Legacy queued super-admin business messages are suppressed. The Client Bot's configured Chat ID is used only for its fixed test message; private customer notices are routed only to a customer's own Telegram chat after the binding flow below.
 
@@ -55,7 +55,7 @@ Customer notifications never use the Client Bot's shared configured Chat ID. Eac
 2. Set `TELEGRAM_CLIENT_WEBHOOK_SECRET` and `FOODFLOW_PUBLIC_URL` (public HTTPS origin) in the FoodFlow environment.
 3. Configure and enable the shared Client Bot Token in **Global settings → Telegram Bot**. Saving the configuration and application startup synchronize the Client Bot menu button and call Telegram `setWebhook` automatically. No tenant-specific Bot Token or webhook URL is required.
 4. If the webhook secret or HTTPS origin is missing/invalid, the super-admin page reports the synchronization error; correct the environment and resave/restart.
-5. The production worker starts by default. Set `TELEGRAM_NOTIFICATION_WORKER_ENABLED=false` and restart the application only when intentionally pausing delivery for maintenance or rollback.
+5. Keep `TELEGRAM_NOTIFICATION_WORKER_ENABLED` unset or `false` during installation, testing and staging. After disposable-staging acceptance and explicit rollout approval, set it to `true` on the intended environment and restart. To pause delivery, unset it or set it to `false`.
 6. A customer scans a table QR code, taps the Telegram icon in the customer page header, and opens the generated private deep link. They must press **Start** in Telegram. Returning to FoodFlow refreshes the binding state. Customers can revoke immediately from the Telegram chat at any time by sending `/stop`; this revokes all active FoodFlow customer-notification bindings belonging to that exact Telegram private user/chat.
 
 Binding details:
@@ -91,7 +91,7 @@ The Mini App store selector is not an authentication mechanism. It does not trus
 - Webhook update IDs are retained for 30 days; expired and consumed binding challenges are cleaned during new challenge creation. Before restoring a database backup, disable the Telegram worker on every application node and wait for in-flight sends to finish. After restore, customer Telegram bindings/challenges are invalidated because old customer bearer sessions are not restored; customers must scan again and rebind. Pending customer notifications from the restored snapshot are dead-lettered instead of retrying against stale bindings.
 ## Staging acceptance checklist
 
-Run this only against a disposable staging database and dedicated test Bot accounts/Chat IDs. The production worker remains enabled by default; pause it explicitly only for maintenance or rollback.
+Run this only against a disposable staging database and dedicated test Bot accounts/Chat IDs. Keep the delivery worker disabled until the acceptance checklist is complete and an owner approves rollout.
 
 1. Configure independent Client/Admin Bot tokens in the super-admin console. Verify each fixed test message reaches only its configured test chat.
 2. Set `TELEGRAM_CLIENT_WEBHOOK_SECRET` and register the Client Bot webhook. Confirm `getWebhookInfo` reports the expected HTTPS webhook URL and no persistent delivery error.

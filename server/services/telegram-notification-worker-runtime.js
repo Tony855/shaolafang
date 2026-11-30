@@ -2,7 +2,7 @@
 
 const { randomUUID } = require('crypto');
 function isTelegramNotificationWorkerEnabled(value) {
-  if (value === undefined || value === null || String(value).trim() === '') return true;
+  if (value === undefined || value === null || String(value).trim() === '') return false;
   return ['true', '1', 'yes', 'on'].includes(String(value).trim().toLowerCase());
 }
 

@@ -19,6 +19,19 @@ test('all supplied deployment environment templates use the application DB_DATAB
   }
 });
 
+test('all deployment templates keep Telegram delivery opt-in by default', () => {
+  for (const file of [
+    '.env.example',
+    'deploy/standard/.env.example',
+    'deploy/enterprise/cluster/.env.example',
+    'deploy/enterprise-ultimate/cluster/.env.example'
+  ]) {
+    const content = read(file);
+    assert.match(content, /^TELEGRAM_NOTIFICATION_WORKER_ENABLED=false$/m, file + ' must disable outbound Telegram delivery by default');
+    assert.doesNotMatch(content, /^TELEGRAM_NOTIFICATION_WORKER_ENABLED=true$/m, file + ' must not enable outbound delivery by default');
+  }
+});
+
 test('multi-node deployment templates require shared Redis and an explicit trusted proxy', () => {
   for (const file of [
     'deploy/enterprise/cluster/.env.example',
