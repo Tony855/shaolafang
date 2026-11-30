@@ -30,10 +30,10 @@ test('Telegram destination challenges are single-use, expiring and bound to merc
   assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /store_id INT NOT NULL/);
   assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /admin_id BIGINT UNSIGNED NOT NULL/);
   assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /bot_config_id BIGINT UNSIGNED NOT NULL/);
-  assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /status ENUM\\('pending', 'verified', 'consumed', 'expired'\\)/);
-  assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /expires_at DATETIME\\(3\\) NOT NULL/);
-  assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /consumed_at DATETIME\\(3\) DEFAULT NULL/);
-  assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /FOREIGN KEY \(merchant_id, store_id\)[\\s\\S]*REFERENCES stores \(merchant_id, id\)/);
+  assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /status ENUM\('pending', 'verified', 'consumed', 'expired'\)/);
+  assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /expires_at DATETIME\(3\) NOT NULL/);
+  assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /consumed_at DATETIME\(3\) DEFAULT NULL/);
+  assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /FOREIGN KEY \(merchant_id, store_id\)[\s\S]*REFERENCES stores \(merchant_id, id\)/);
   assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /FOREIGN KEY \(bot_config_id\) REFERENCES telegram_merchant_bots \(id\)/);
 });
 
