@@ -59,7 +59,7 @@ test('MySQL integration: delivery checkout idempotency is atomic under real conc
   const previousPool = poolModule.pool;
   poolModule.setPool(testPool);
   const tables = [
-    'telegram_merchant_webhook_updates', 'telegram_merchant_bot_token_registry', 'telegram_merchant_bots',
+    'telegram_destination_challenges', 'telegram_merchant_webhook_updates', 'telegram_merchant_bot_token_registry', 'telegram_merchant_bots',
     'telegram_store_subscriptions', 'telegram_chat_destinations',
     'telegram_notification_outbox', 'telegram_webhook_updates',
     'telegram_customer_bindings', 'telegram_customer_binding_challenges',
@@ -90,9 +90,26 @@ test('MySQL integration: delivery checkout idempotency is atomic under real conc
   await ensureDeliverySchema({ runAsync, allAsync });
   await ensureTelegramCustomerBindingSchema({ runAsync });
   await ensureTelegramNotificationOutboxSchema({ runAsync, getAsync });
-  await ensureTelegramChatDestinationSchema({ runAsync });
+  // Destination challenges reference tenant Bot configs, so create the parent
+  // Bot schema before the destination/challenge migration.
   await ensureTelegramMerchantBotSchema({ runAsync });
+  await ensureTelegramChatDestinationSchema({ runAsync });
   await ensureTelegramCustomerBotScopeSchema({ runAsync });
+
+  const destinationChallengeTable = await getAsync(
+    'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?',
+    ['telegram_destination_challenges']
+  );
+  assert.ok(destinationChallengeTable, 'destination challenge schema must be installed');
+  const destinationChallengeForeignKeys = await allAsync(
+    'SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND REFERENCED_TABLE_NAME IS NOT NULL',
+    ['telegram_destination_challenges']
+  );
+  assert.deepEqual(destinationChallengeForeignKeys.map(row => row.CONSTRAINT_NAME).sort(), [
+    'fk_telegram_destination_challenge_bot',
+    'fk_telegram_destination_challenge_merchant',
+    'fk_telegram_destination_challenge_store'
+  ].sort());
 
   // Real-DB merchant group destination/subscription fixtures.
   const destinationInsert = await runAsync(
