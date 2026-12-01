@@ -74,7 +74,7 @@ const TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL = `
     CONSTRAINT fk_telegram_destination_challenge_store
       FOREIGN KEY (merchant_id, store_id) REFERENCES stores (merchant_id, id) ON DELETE CASCADE,
     CONSTRAINT fk_telegram_destination_challenge_bot
-      FOREIGN KEY (bot_config_id) REFERENCES telegram_merchant_bots (id) ON DELETE CASCADE
+      FOREIGN KEY (merchant_id, bot_config_id) REFERENCES telegram_merchant_bots (merchant_id, id) ON DELETE CASCADE
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
 `;
 
