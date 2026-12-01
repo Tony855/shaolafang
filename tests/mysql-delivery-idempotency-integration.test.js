@@ -102,7 +102,7 @@ test('MySQL integration: delivery checkout idempotency is atomic under real conc
   );
   assert.ok(destinationChallengeTable, 'destination challenge schema must be installed');
   const destinationChallengeForeignKeys = await allAsync(
-    'SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND REFERENCED_TABLE_NAME IS NOT NULL',
+    'SELECT DISTINCT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND REFERENCED_TABLE_NAME IS NOT NULL',
     ['telegram_destination_challenges']
   );
   assert.deepEqual(destinationChallengeForeignKeys.map(row => row.CONSTRAINT_NAME).sort(), [
