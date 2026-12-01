@@ -52,9 +52,18 @@ const SCHEMA_STATEMENTS = [
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
 ];
 
+const MERCHANT_BOTS_SCOPE_INDEX_SQL = 'ALTER TABLE telegram_merchant_bots ADD UNIQUE KEY uq_telegram_merchant_bots_merchant_id (merchant_id, id)';
+
 async function ensureTelegramMerchantBotSchema({ runAsync }) {
   if (typeof runAsync !== 'function') throw new TypeError('runAsync is required');
   for (const statement of SCHEMA_STATEMENTS) await runAsync(statement);
+  // A composite FK is required to bind a challenge's Bot config to its merchant.
+  // This in-place index upgrade also works for existing Bot tables.
+  try {
+    await runAsync(MERCHANT_BOTS_SCOPE_INDEX_SQL);
+  } catch (error) {
+    if (!/duplicate key name|already exists/i.test(error?.message || '')) throw error;
+  }
 }
 
-module.exports = { SCHEMA_STATEMENTS, ensureTelegramMerchantBotSchema };
+module.exports = { SCHEMA_STATEMENTS, MERCHANT_BOTS_SCOPE_INDEX_SQL, ensureTelegramMerchantBotSchema };
