@@ -34,7 +34,7 @@ test('Telegram destination challenges are single-use, expiring and bound to merc
   assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /expires_at DATETIME\(3\) NOT NULL/);
   assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /consumed_at DATETIME\(3\) DEFAULT NULL/);
   assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /FOREIGN KEY \(merchant_id, store_id\)[\s\S]*REFERENCES stores \(merchant_id, id\)/);
-  assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /FOREIGN KEY \(bot_config_id\) REFERENCES telegram_merchant_bots \(id\)/);
+  assert.match(TELEGRAM_DESTINATION_CHALLENGES_SCHEMA_SQL, /FOREIGN KEY \(merchant_id, bot_config_id\) REFERENCES telegram_merchant_bots \(merchant_id, id\)/);
 });
 
 test('Telegram destination migration creates the composite store index before dependent tables', async () => {
