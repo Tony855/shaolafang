@@ -34,7 +34,9 @@
   },
   "overrides": {
     "zod": "^4.6.7",
-    "engine.io": "6.6.12"
+    "engine.io": "6.6.13",
+    "socket.io-adapter": "2.5.9",
+    "ws": "8.23.0"
   },
   "engines": {
     "node": ">=26 <27",
