@@ -11,7 +11,7 @@ const systemDeps = fs.readFileSync(
 );
 
 test('MariaDB repository setup uses the published checksum before executing the script', () => {
-  const version = systemDeps.match(/mariadb_repo_setup release (\\d{4}-\\d{2}-\\d{2}); checksum published by MariaDB\\./);
+  const version = systemDeps.match(/mariadb_repo_setup release (\d{4}-\d{2}-\d{2}); checksum published by MariaDB\./);
   const checksum = systemDeps.match(/checksum="([a-f0-9]{64})"/);
   const verifyIndex = systemDeps.indexOf('sha256sum -c -');
   const executeIndex = systemDeps.indexOf('bash "$setup_file"');
