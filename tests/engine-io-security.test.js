@@ -7,7 +7,7 @@ const packageJson = require('../package.json');
 const packageLock = require('../package-lock.json');
 
 function parseVersion(version) {
-  const match = /^(\\d+)\\.(\\d+)\\.(\\d+)$/.exec(String(version || ''));
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(version || ''));
   assert.ok(match, `expected a stable semantic version, received ${version}`);
   return match.slice(1).map(Number);
 }
